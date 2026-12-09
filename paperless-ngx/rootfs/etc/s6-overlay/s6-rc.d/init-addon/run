@@ -30,8 +30,15 @@ PAPERLESS_HTTP_REMOTE_USER_HEADER_NAME="HTTP_X_REMOTE_USER_NAME"
 ADDON_SLUG="paperless-ngx"
 CONTAINER_HOSTNAME=$(hostname)
 REPO_SLUG="${CONTAINER_HOSTNAME%-${ADDON_SLUG}}"
-PAPERLESS_TIKA_ENDPOINT="http://${REPO_SLUG}-tika-gotenberg:9998"
-PAPERLESS_TIKA_GOTENBERG_ENDPOINT="http://${REPO_SLUG}-tika-gotenberg:3000"
+TIKA_HOST="${REPO_SLUG}-tika-gotenberg"
+for candidate in "${REPO_SLUG}-tika-gotenberg" "ca5234a0-tika-gotenberg"; do
+    if getent hosts "${candidate}" > /dev/null 2>&1; then
+        TIKA_HOST="${candidate}"
+        break
+    fi
+done
+PAPERLESS_TIKA_ENDPOINT="http://${TIKA_HOST}:9998"
+PAPERLESS_TIKA_GOTENBERG_ENDPOINT="http://${TIKA_HOST}:3000"
 bashio::log.info "Tika endpoint resolved to ${PAPERLESS_TIKA_ENDPOINT}"
 PAPERLESS_TIKA_ENABLED=$(bashio::config 'tika_gotenberg')
 
